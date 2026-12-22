@@ -152,10 +152,21 @@ dsh plugin --profile web add dsh-key-switch
 
 ## 兼容性
 
-在 **DSH 0.1.5-rc.3 + Web profile** 上实测（macOS / Chrome）。依赖：
+客户端的语言目录兼容与插件激活已用 **DSH 0.3.0-rc.4** 的真实 `LocaleRuntime` 回归验证；界面使用最初在 **DSH 0.1.5-rc.3 + Web profile** 上实测（macOS / Chrome）。依赖：
 
 - 宿主服务：`webServer`（硬依赖）、`settings` / `llm`（软取，拿不到就用默认的 `deepseek-official`）
 - 客户端槽位：`sidebar.footer.action`、`shell.overlay`、`settings.section`
+- 客户端语言目录：提供 `zh`、`en`、`zh-Hant`、`ja`、`ko`、`ru` 的插件词典。启动时读取运行时语言目录（`getSnapshot().locales`），只在定义缺失时调用 `addLanguage()`，ID 按宿主规则忽略大小写匹配；已由宿主或其他语言包提供的语言只注册本插件的词典，不覆盖其标签或回退链。旧宿主没有快照接口时保持原有注册方式
+
+自测：
+
+```sh
+node test/locale-activation.mjs   # 多语言宿主激活、查词、卸载；设置 DSH_INSTALL_DIR 时加载真实 LocaleRuntime
+node test/dictionaries.mjs        # 六种语言的键、译文、占位符
+node test/chart.mjs               # 余额趋势图
+node test/history.mjs             # 历史样本与消耗汇总
+node test/policy.mjs              # 自动切换策略
+```
 
 ## 已知限制
 
